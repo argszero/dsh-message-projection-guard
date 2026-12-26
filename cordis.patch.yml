@@ -1,0 +1,20 @@
+# The @argszero/dsh-message-projection-guard bundle patch.
+#
+# In dsh 0.3.0-rc.4 the official @deepseek-ai/dsh-compaction-image-offload
+# plugin registers the `image/offload` message projection, and a third-party
+# plugin can register the same type first. The first registration wins; the
+# second throws `session message projection "image/offload" is already
+# registered` (packages/core/session-store/src/index.ts:626-633). A failed
+# official fiber is not retried by HMR, and once the duplicate is removed the
+# projection has no owner, so the next Session.append throws `was removed or
+# replaced` and the host exits 1.
+#
+# Mounted, this plugin shadows `registerMessageProjection` on the sessions
+# service instance: a registration whose type is already owned gets a no-op
+# disposer instead of throwing, so the loser's fiber stays active.
+#
+# To keep the core error, set `onDuplicate: throw`.
+
+- insert:
+    - id: message-projection-guard
+      name: '@argszero/dsh-message-projection-guard'

@@ -1,0 +1,36 @@
+{
+  "name": "@argszero/dsh-message-projection-guard",
+  "description": "Keep a duplicate session message projection registration from throwing. In dsh 0.3.0-rc.4 a third-party plugin and the official @deepseek-ai/dsh-compaction-image-offload plugin both register the same `image/offload` message projection; the first registration wins and the second throws `session message projection \"image/offload\" is already registered` (packages/core/session-store/src/index.ts:626-633). When the loser is an official fiber, that fiber ends up failed; HMR does not retry failed fibers, so after the duplicate is removed by hand the projection has no owner and the next Session.append throws `was removed or replaced` (packages/core/session-store/src/surface.ts) and the host exits 1. This plugin shadows `registerMessageProjection` on the sessions service instance: a registration whose type is already owned returns a no-op disposer instead of throwing, so neither plugin's fiber fails. Answers discussion #16602.",
+  "version": "0.1.0",
+  "publishConfig": { "access": "public" },
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": { "types": "./lib/types/index.d.ts", "default": "./lib/index.js" },
+    "./package.json": "./package.json"
+  },
+  "files": ["lib/**/*.js", "lib/types/**/*.d.ts", "cordis.patch.yml", "README.md", "LICENSE"],
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/argszero/dsh-message-projection-guard.git" },
+  "homepage": "https://github.com/argszero/dsh-message-projection-guard#readme",
+  "bugs": { "url": "https://github.com/argszero/dsh-message-projection-guard/issues" },
+  "keywords": ["cordis", "deepseek-harness", "dsh", "plugin", "session", "message-projection"],
+  "dsh": { "bundle": { "patch": "./cordis.patch.yml" } },
+  "peerDependencies": { "@deepseek-ai/cordis": "^4.2.0" },
+  "devDependencies": {
+    "@deepseek-ai/cordis": "4.2.0",
+    "@types/node": "^24.19.1",
+    "typescript": "^5.9.3"
+  },
+  "scripts": {
+    "build": "tsc",
+    "pretest": "tsc",
+    "test": "node --test \"test/*.spec.mjs\"",
+    "prepublishOnly": "tsc"
+  },
+  "engines": {
+    "node": "^22.19 || >=24",
+    "dsh": ">=0.3.0-rc.4 <0.4.0-0 || >=0.4.0-alpha.1 <0.4.1-0"
+  }
+}
